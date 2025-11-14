@@ -1,0 +1,196 @@
+{% extends "oscar/base.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block extrastyles %}
+    {{ block.super }}
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/poultinn.css' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+{% endblock %}
+
+{% block title %}
+    YENFARMS - Your Total Poultry Solutions
+{% endblock %}
+
+{% block layout %}
+{% include "oscar/partials/nav.html" %}
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <h1>Your Total Poultry Solutions</h1>
+            <p>From ground to finish – we provide everything you need to start and run a successful poultry farm. Quality products, expert guidance, and unwavering support for your agricultural journey.</p>
+            <a href="{% url 'catalogue:index' %}" class="btn btn-hero">Shop Now</a>
+        </div>
+    </section>
+
+    <!-- Why Choose YENFARMS Section -->
+    <section class="features-section">
+        <div class="container">
+            <h2 class="section-title">Why Choose YENFARMS?</h2>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <span class="feature-icon">📦</span>
+                        <h3>Complete Product Range</h3>
+                        <p>Everything from premium feed and housing systems to health supplements and farming equipment – all in one place.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <span class="feature-icon">🏗️</span>
+                        <h3>Farm Setup & Management Experts</h3>
+                        <p>Professional consultation and hands-on support to help new farmers build successful poultry operations from the ground up.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <span class="feature-icon">📚</span>
+                        <h3>Educational Resources</h3>
+                        <p>Comprehensive guides, best practices, and ongoing support to ensure your poultry farming success.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <span class="feature-icon">🚚</span>
+                        <h3>Fast Delivery</h3>
+                        <p>Quick and reliable shipping to get your essential supplies delivered when you need them most.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <span class="feature-icon">✓</span>
+                        <h3>Quality Guaranteed</h3>
+                        <p>Only the highest quality products that we trust on our own farms – your success is our reputation.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <span class="feature-icon">👨‍🌾</span>
+                        <h3>Expert Support</h3>
+                        <p>Ongoing technical support and advice from experienced poultry professionals whenever you need it.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products Section -->
+   <!-- Featured Products Section -->
+<section class="products-section">
+    <link rel="stylesheet" href="{% static 'css/products-section.css' %}">
+
+    <div class="container">
+        <h2 class="section-title">Featured Products</h2>
+        <div class="row g-4">
+            {% for product in featured_products %}
+            <div class="col-md-4 mb-4">
+                <div class="product-card shadow-sm">
+                    <a href="{{ product.get_absolute_url }}">
+                        {% if product.primary_image %}
+                        <img src="{{ product.primary_image.original.url }}" alt="{{ product.title }}" class="product-image">
+                        {% else %}
+                        <div class="product-image placeholder">No Image</div>
+                        {% endif %}
+                    </a>
+                    <div class="product-content text-center">
+                        <div class="product-category">{{ product.get_product_class.name }}</div>
+                        <h4 class="product-title">{{ product.title }}</h4>
+                        <div class="product-price">
+                            GH₵{{ product.stockrecords.first.price }}
+                        </div>
+                        <form action="{% url 'basket:add' product.id %}" method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn-add-cart">Add to cart</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <p style="font-size: 1.2em; color: #666;">No products available yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-5">
+            <a href="{% url 'catalogue:index' %}" class="btn btn-primary btn-lg">View All Products</a>
+        </div>
+    </div>
+</section>
+
+
+    <!-- Farm Setup Services Section -->
+    <section class="services-section">
+        <!-- Farm Setup Services Section -->
+    <section class="services-section" id="services">
+        <div class="container">
+            <h2 class="section-title" style="color: white;">Complete Farm Setup Services</h2>
+            <p class="text-center mb-5" style="font-size: 1.3em; opacity: 0.95;">
+                Let our experts help you build a successful poultry operation from the ground up.
+            </p>
+            <div class="row">
+                <div class="col-md-6">
+                    <ul class="services-list">
+                        <li>Professional farm planning and design consultation</li>
+                        <li>Modern poultry housing construction</li>
+                        <li>Equipment selection and installation</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <ul class="services-list">
+                        <li>Training on best farming practices</li>
+                        <li>Ongoing technical support and guidance</li>
+                        <li>Disease prevention and management protocols</li>
+                    </ul>
+                </div>
+            </div>
+            <p class="text-center mt-5" style="font-size: 1.2em; font-style: italic; opacity: 0.9;">
+                Building successful farms since 2018
+            </p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h4>YENFARMS</h4>
+                    <p>Your Total Poultry Solutions</p>
+                    <p>Building successful farms since 2018</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>Quick Links</h5>
+                    <ul>
+                        <li><a href="{% url 'catalogue:index' %}">Shop</a></li>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Farm Setup Services</a></li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>Categories</h5>
+                    <ul>
+                        <li><a href="#">Equipment</a></li>
+                        <li><a href="#">Feed</a></li>
+                        <li><a href="#">Disinfectant</a></li>
+                        <li><a href="#">Medication</a></li>
+                        <li><a href="#">Supplements</a></li>
+                    </ul>
+                </div>
+            </div>
+            <hr style="border-color: rgba(255,255,255,0.1); margin: 40px 0 30px;">
+            <div class="text-center">
+                <p>&copy; {% now "Y" %} YENFARMS. All rights reserved.</p>
+            </div>
+        </div>
+        <footer id="footer">
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+{% endblock %}

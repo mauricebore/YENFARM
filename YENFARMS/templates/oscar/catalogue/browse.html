@@ -1,0 +1,177 @@
+{% extends "oscar/base.html" %}
+{% load i18n static product_tags basket_tags %}
+
+{% block extrastyles %}
+    {{ block.super }}
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/poultinn.css' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- Embedded CSS: add-to-cart and compact card styles -->
+    <style>
+    /* Compact, pill-shaped add-to-cart button */
+    .btn-add-cart {
+      background-color: #0b0b0b !important;
+      color: #fff !important;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 20px;
+      transition: transform .18s ease, background-color .18s ease, color .18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      box-shadow: 0 6px 18px rgba(11,11,11,0.06);
+      white-space: nowrap;
+    }
+
+    .btn-add-cart i { font-size: 0.95rem; }
+
+    .btn-add-cart:hover {
+      background-color: #f5c518 !important;  /* warm yellow on hover */
+      color: #0b0b0b !important;
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 12px 28px rgba(21,17,0,0.12);
+    }
+
+    /* Card and image tuning for a compact grid */
+    .product-card {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 0;
+      background: #fff;
+      transition: transform .22s ease, box-shadow .22s ease;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .product-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 14px 40px rgba(30,30,30,0.06);
+    }
+
+    .product-card .card-img-top {
+      height: 200px;
+      object-fit: cover;
+      width: 100%;
+      display: block;
+      background: linear-gradient(135deg,#f4f6f9 0%,#dfe9f3 100%);
+    }
+
+    .product-meta {
+      padding: 18px;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .product-category {
+      color: #060706ff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      margin-bottom: 8px;
+    }
+
+    .product-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #2d3748;
+      margin: 0 0 8px;
+      line-height: 1.2;
+    }
+
+    .product-price {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #f5c518;
+      margin-bottom: 12px;
+    }
+
+    /* Center the small pill button inside the card footer area */
+    .card-footer {
+      background: transparent;
+      border-top: 0;
+      padding: 14px 18px 18px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 576px) {
+      .product-card .card-img-top { height: 160px; }
+      .btn-add-cart { padding: 7px 16px; font-size: .92rem; }
+    }
+    </style>
+{% endblock %}
+
+{% block title %}
+    Shop All Products | YENFARMS
+{% endblock %}
+
+{% block layout %}
+    {% include "oscar/partials/nav.html" %}
+    
+    <!-- Page Header -->
+    <div class="page-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 60px 0; color: white;">
+        <div class="container">
+            <h1 class="text-center mb-3" style="font-size: 3em; font-weight: 700;">Our Products</h1>
+            <p class="text-center" style="font-size: 1.2em; opacity: 0.95;">Quality poultry supplies for your farming success</p>
+        </div>
+    </div>
+
+    <div class="container my-5">
+        <!-- Products Grid -->
+        <div class="row g-4">
+            {% for product in products %}
+            <div class="col-6 col-sm-6 col-md-4 col-lg-3">
+                <div class="product-card card h-100">
+                    <a href="{{ product.get_absolute_url }}" class="text-decoration-none">
+                        {% if product.primary_image %}
+                        <img src="{{ product.primary_image.original.url }}" alt="{{ product.title }}" class="card-img-top">
+                        {% else %}
+                        <div class="card-img-top d-flex align-items-center justify-content-center">
+                            <i class="fas fa-image fa-3x text-muted"></i>
+                        </div>
+                        {% endif %}
+                    </a>
+
+                    <div class="product-meta">
+                        <div class="product-category">{{ product.get_product_class.name }}</div>
+                        <h3 class="product-title">{{ product.title }}</h3>
+
+                        {% if product.stockrecords.first %}
+                        <div class="product-price">GH₵{{ product.stockrecords.first.price }}</div>
+                        {% endif %}
+
+                        <div class="mb-2" style="flex: 0 0 auto;"></div>
+                    </div>
+
+                    <div class="card-footer">
+                        <form achttp://127.0.0.1:8000/accounts/orders/tion="{% url 'basket:add' pk=product.id %}" method="post" class="w-auto">
+                            {% csrf_token %}
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn-add-cart">
+                                <i class="fas fa-cart-plus"></i>
+                                <span>Add to cart</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-box-open fa-5x text-muted mb-3"></i>
+                <h3 class="text-muted">No products found</h3>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}

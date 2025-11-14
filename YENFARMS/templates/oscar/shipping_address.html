@@ -1,0 +1,133 @@
+
+{% extends 'oscar/base.html' %}
+{% load static %}
+
+{% block title %}Checkout | {{ block.super }}{% endblock %}
+
+{% block header %}
+<style>
+.checkout-nav { display: none !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="min-height: 100vh; background: linear-gradient(to bottom right, #f8fafc, #f1f5f9); padding: 2rem 1rem;">
+    <div style="max-width: 72rem; margin: 0 auto;">
+        <div style="margin-bottom: 2rem;">
+            <h1 style="font-size: 1.875rem; font-weight: bold; color: #1e293b; margin-bottom: 0.5rem;">Checkout</h1>
+            <p style="color: #64748b;">Complete your billing information</p>
+        </div>
+
+        <form method="post" action="{% url 'checkout:shipping-address' %}" id="payment-form">
+            {% csrf_token %}
+            
+            <div style="display: grid; grid-template-columns: 1fr; gap: 2rem;">
+                <div style="grid-column: span 2 / span 2;">
+                    <div style="background: white; border-radius: 1rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); padding: 2rem;">
+                        <h2 style="font-size: 1.5rem; font-weight: bold; color: #1e293b; margin-bottom: 1.5rem;">Billing Details</h2>
+
+                        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+                            <div>
+                                <h3 style="font-size: 0.875rem; font-weight: 600; color: #334155; margin-bottom: 0.75rem; text-transform: uppercase;">Contact Information</h3>
+                                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                        <div>
+                                            <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #334155; margin-bottom: 0.5rem;">First name *</label>
+                                            <input type="text" name="first_name" required style="width: 100%; padding: 0.625rem 1rem; border: 1px solid #cbd5e1; border-radius: 0.5rem;">
+                                        </div>
+                                        <div>
+                                            <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #334155; margin-bottom: 0.5rem;">Last name *</label>
+                                            <input type="text" name="last_name" required style="width: 100%; padding: 0.625rem 1rem; border: 1px solid #cbd5e1; border-radius: 0.5rem;">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #334155; margin-bottom: 0.5rem;">Email *</label>
+                                        <input type="email" name="email" id="email-input" value="{{ user.email }}" required style="width: 100%; padding: 0.625rem 1rem; border: 1px solid #cbd5e1; border-radius: 0.5rem;">
+                                    </div>
+                                    <div>
+                                        <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #334155; margin-bottom: 0.5rem;">Phone *</label>
+                                        <input type="tel" name="phone_number" required style="width: 100%; padding: 0.625rem 1rem; border: 1px solid #cbd5e1; border-radius: 0.5rem;">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h3 style="font-size: 0.875rem; font-weight: 600; color: #334155; margin-bottom: 0.75rem; text-transform: uppercase;">Shipping Address</h3>
+                                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                    <div>
+                                        <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #334155; margin-bottom: 0.5rem;">Street address *</label>
+                                        <input type="text" name="line1" placeholder="House number and street" required style="width: 100%; padding: 0.625rem 1rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; margin-bottom: 0.75rem;">
+                                        <input type="text" name="line2" placeholder="Apartment, suite (optional)" style="width: 100%; padding: 0.625rem 1rem; border: 1px solid #cbd5e1; border-radius: 0.5rem;">
+                                    </div>
+                                    <div>
+                                        <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #334155; margin-bottom: 0.5rem;">City *</label>
+                                        <input type="text" name="line4" required style="width: 100%; padding: 0.625rem 1rem; border: 1px solid #cbd5e1; border-radius: 0.5rem;">
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                        <div>
+                                            <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #334155; margin-bottom: 0.5rem;">Region *</label>
+                                            <select name="state" required style="width: 100%; padding: 0.625rem 1rem; border: 1px solid #cbd5e1; border-radius: 0.5rem;">
+                                                <option value="">Select Region</option>
+                                                <option value="Greater Accra">Greater Accra</option>
+                                                <option value="Ashanti">Ashanti</option>
+                                                <option value="Western">Western</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label style="display: block; font-size: 0.875rem; font-weight: 500; color: #334155; margin-bottom: 0.5rem;">Postcode</label>
+                                            <input type="text" name="postcode" style="width: 100%; padding: 0.625rem 1rem; border: 1px solid #cbd5e1; border-radius: 0.5rem;">
+                                        </div>
+                                    </div>
+                                    <input type="hidden" name="country" value="GH">
+                                </div>
+                            </div>
+
+                            <div style="background: #f1f5f9; border-radius: 0.5rem; padding: 1rem; margin-top: 1.5rem;">
+                                <p style="font-size: 0.75rem; font-weight: 600; color: #334155; margin-bottom: 0.75rem;">Payment via Paystack</p>
+                                <p style="font-size: 0.75rem; color: #64748b; margin-bottom: 0.75rem;">Pay with MTN MoMo, Telecel, AirtelTigo, or Card</p>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                                    <div style="padding: 0.375rem 0.5rem; background: white; border-radius: 0.25rem; border: 1px solid #cbd5e1; font-size: 0.75rem; font-weight: 600; text-align: center;">MTN MoMo</div>
+                                    <div style="padding: 0.375rem 0.5rem; background: white; border-radius: 0.25rem; border: 1px solid #cbd5e1; font-size: 0.75rem; font-weight: 600; text-align: center;">Telecel</div>
+                                    <div style="padding: 0.375rem 0.5rem; background: white; border-radius: 0.25rem; border: 1px solid #cbd5e1; font-size: 0.75rem; font-weight: 600; text-align: center;">AirtelTigo</div>
+                                    <div style="padding: 0.375rem 0.5rem; background: white; border-radius: 0.25rem; border: 1px solid #cbd5e1; font-size: 0.75rem; font-weight: 600; text-align: center;">Card</div>
+                                </div>
+                            </div>
+
+                            <button type="button" id="paystack-button" style="width: 100%; background: linear-gradient(to right, #2563eb, #1d4ed8); color: white; font-weight: bold; padding: 1rem; border-radius: 0.75rem; border: none; cursor: pointer; margin-top: 1rem;">
+                                Continue to Payment →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://js.paystack.co/v1/inline.js"></script>
+<script>
+document.getElementById('paystack-button').addEventListener('click', function() {
+    var form = document.getElementById('payment-form');
+    var email = document.getElementById('email-input').value;
+    
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+    
+    var handler = PaystackPop.setup({
+        key: 'pk_test_xxxxxxxxxxxxx',
+        email: email,
+        amount: {{ request.basket.total_incl_tax|floatformat:2 }} * 100,
+        currency: 'GHS',
+        ref: 'ORDER-' + Math.floor((Math.random() * 1000000000) + 1),
+        onClose: function(){ alert('Payment cancelled'); },
+        callback: function(response){
+            form.submit();
+        }
+    });
+    
+    handler.openIframe();
+});
+</script>
+{% endblock %}

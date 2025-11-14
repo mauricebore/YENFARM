@@ -1,0 +1,10 @@
+{% load i18n %}
+{% load basket_tags %}
+<a class="nav-link" href="{% url 'basket:summary' %}">
+    <i class="fas fa-shopping-cart"></i> Cart
+    {% if basket.num_items > 0 %}
+        <span class="badge bg-primary rounded-pill">{{ basket.num_items }}</span>
+    {% else %}
+        (0)
+    {% endif %}
+</a>
